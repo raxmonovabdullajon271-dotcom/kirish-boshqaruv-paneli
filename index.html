@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuthCore v4.0 — Faslli Fon, Temalar & Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --glow: rgba(59, 130, 246, 0.25);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --input-bg: #0f172a;
+    }
+
+    /* Rangli temalar */
+    body[data-theme="emerald"] {
+      --bg: #061310;
+      --surface: #0b1f1a;
+      --card: #102b24;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --border: #1e4d40;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --glow: rgba(16, 185, 129, 0.25);
+      --input-bg: #071914;
+    }
+
+    body[data-theme="violet"] {
+      --bg: #0f0a1f;
+      --surface: #17102e;
+      --card: #221742;
+      --text: #f5f3ff;
+      --muted: #c4b5fd;
+      --border: #3b2870;
+      --primary: #8b5cf6;
+      --primary-hover: #7c3aed;
+      --glow: rgba(139, 92, 246, 0.28);
+      --input-bg: #120c26;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --glow: rgba(37, 99, 235, 0.16);
+      --input-bg: #f8fafc;
+    }
+
+    /* Fasllar mavzulari */
+    body[data-season="winter"] {
+      --bg: #071224;
+      --surface: #0d1b33;
+      --card: #122442;
+      --text: #f0f9ff;
+      --muted: #93c5fd;
+      --border: #1e3a5f;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --glow: rgba(56, 189, 248, 0.28);
+      --input-bg: #081529;
+    }
+
+    body[data-season="spring"] {
+      --bg: #0b1c15;
+      --surface: #122920;
+      --card: #18362a;
+      --text: #f0fdf4;
+      --muted: #86efac;
+      --border: #255441;
+      --primary: #f472b6;
+      --primary-hover: #ec4899;
+      --glow: rgba(244, 114, 182, 0.25);
+      --input-bg: #0d2119;
+    }
+
+    body[data-season="summer"] {
+      --bg: #0c1b29;
+      --surface: #11263a;
+      --card: #17344d;
+      --text: #fffbeb;
+      --muted: #fde68a;
+      --border: #255278;
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --glow: rgba(245, 158, 11, 0.28);
+      --input-bg: #0d1f30;
+    }
+
+    body[data-season="autumn"] {
+      --bg: #1a100b;
+      --surface: #26160f;
+      --card: #331e14;
+      --text: #fff7ed;
+      --muted: #fdba74;
+      --border: #5c3320;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --glow: rgba(234, 88, 12, 0.28);
+      --input-bg: #1f120c;
+    }
+
+    #seasonCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, var(--glow), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    header, main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--input-bg);
+      padding: 5px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .theme-dot:hover { transform: scale(1.12); }
+    .theme-dot.active { border-color: var(--text); transform: scale(1.12); }
+
+    .dot-ocean { background: #3b82f6; }
+    .dot-emerald { background: #10b981; }
+    .dot-violet { background: #8b5cf6; }
+    .dot-light { background: #e2e8f0; }
+
+    .season-select {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      width: auto;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .session-pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: none;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover { border-color: var(--primary); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* AUTH */
+    .auth-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 36px 16px;
+    }
+
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .auth-card h1 { font-size: 1.38rem; margin-bottom: 6px; }
+    .auth-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--input-bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 4px 6px;
+    }
+
+    .strength-bar {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s, background 0.2s;
+    }
+
+    .strength-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .alert.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .alert.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    .demo-hint {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      background: var(--input-bg);
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+    }
+
+    /* DASHBOARD */
+    .dash-wrapper {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: none;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .panel-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 { font-size: 1.05rem; }
+
+    .search-input {
+      max-width: 195px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .inline-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .add-user-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .inline-form, .add-user-grid { grid-template-columns: 1fr; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: left;
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .badge-admin { background: rgba(59, 130, 246, 0.2); color: var(--primary); }
+    .badge-user { background: rgba(148, 163, 184, 0.2); color: var(--muted); }
+    .badge-ok { background: rgba(34, 197, 94, 0.18); color: var(--success); }
+    .badge-err { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
+
+    .log-list {
+      max-height: 390px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-item {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+    }
+
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      margin-right: 4px;
+      margin-bottom: 2px;
+    }
+
+    .btn-xs.del { border-color: var(--danger); color: var(--danger); }
+    .btn-xs.unlock { border-color: var(--success); color: var(--success); }
+    .btn-xs.role { border-color: var(--primary); color: var(--primary); }
+  </style>
+</head>
+<body data-season="winter">
+  <canvas id="seasonCanvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>AuthCore v4.0</span>
+    </div>
+
+    <div class="controls-group">
+      <select id="seasonSelect" class="season-select" onchange="setSeason(this.value)">
+        <option value="auto">Avto (hozirgi fasl)</option>
+        <option value="winter">Qish</option>
+        <option value="spring">Bahor</option>
+        <option value="summer">Yoz</option>
+        <option value="autumn">Kuz</option>
+      </select>
+
+      <div class="theme-switcher" title="Rang ko‘rinishini tanlang">
+        <button type="button" class="theme-dot dot-ocean active" data-theme="ocean" onclick="setTheme('ocean')" title="Okean ko‘k"></button>
+        <button type="button" class="theme-dot dot-emerald" data-theme="emerald" onclick="setTheme('emerald')" title="Zumrad yashil"></button>
+        <button type="button" class="theme-dot dot-violet" data-theme="violet" onclick="setTheme('violet')" title="Binafsha neon"></button>
+        <button type="button" class="theme-dot dot-light" data-theme="light" onclick="setTheme('light')" title="Yorug‘ kunduz"></button>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span id="sessionTimer" class="session-pill">Sessiya: 00:00</span>
+      <button type="button" class="btn-danger" id="logoutBtn" style="display:none;" onclick="logout()">Chiqish</button>
+    </div>
+  </header>
+
+  <main class="auth-wrapper" id="authView">
+    <div class="auth-card">
+      <h1 id="authTitle">Tizimga kirish</h1>
+      <p class="auth-sub" id="authSub">Shaxsiy kabinet va Admin panelga kirish</p>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab('login')">Kirish</button>
+        <button type="button" class="tab-btn" onclick="switchTab('register')">Ro‘yxat</button>
+        <button type="button" class="tab-btn" onclick="switchTab('forgot')">Tiklash</button>
+      </div>
+
+      <div id="authAlert" class="alert"></div>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div id="formFields"></div>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">Kirish</button>
+      </form>
+
+      <div class="demo-hint">
+        Demo Admin: <b>admin</b> | Parol: <b>admin123</b> | Maxfiy: <b>root</b>
+      </div>
+    </div>
+  </main>
+
+  <main class="dash-wrapper" id="dashView">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Jami foydalanuvchilar</div>
+        <div class="stat-value" id="statUsers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bloklangan akkauntlar</div>
+        <div class="stat-value" id="statBlocked">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Muvaffaqiyatli kirishlar</div>
+        <div class="stat-value" id="statSuccess" style="color:var(--success)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Xato urinishlar</div>
+        <div class="stat-value" id="statFailed" style="color:var(--danger)">0</div>
+      </div>
+    </div>
+
+    <div class="panel-grid">
+      <div>
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Shaxsiy profil</h2>
+            <span id="profileRoleBadge" class="badge badge-user">User</span>
+          </div>
+          <p style="font-size:0.95rem; margin-bottom:6px;">
+            Foydalanuvchi: <b id="profileName">-</b>
+          </p>
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:4px;">
+            Yaratilgan vaqt: <span id="profileCreated">-</span>
+          </p>
+          <p style="font-size:0.84rem; color:var(--muted);">
+            Oxirgi kirish: <span id="profileLastLogin">-</span>
+          </p>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+          <h3 style="font-size:0.95rem; margin-bottom:6px;">Parolni o‘zgartirish</h3>
+          <div id="profileAlert" class="alert"></div>
+          <form class="inline-form" onsubmit="changePasswordInCabinet(event)">
+            <input type="password" id="oldPassInp" placeholder="Joriy parol" required />
+            <input type="password" id="newPassInp" placeholder="Yangi parol (min 4)" required />
+            <button type="submit" class="btn-outline" style="background:var(--primary); color:#fff; border:none; font-weight:600;">Saqlash</button>
+          </form>
+        </div>
+
+        <div class="panel-card" id="adminPanelCard" style="display:none;">
+          <div class="panel-header">
+            <h2>Admin panel — Foydalanuvchilar</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" class="search-input" id="searchUser" placeholder="Login qidirish..." oninput="renderUsersTable()" />
+              <button type="button" class="btn-outline" onclick="exportUsersCSV()">CSV</button>
+            </div>
+          </div>
+
+          <form class="add-user-grid" onsubmit="adminCreateUser(event)">
+            <input type="text" id="newUserLogin" placeholder="Yangi login" required />
+            <input type="password" id="newUserPass" placeholder="Parol (min 4)" required />
+            <input type="text" id="newUserSecret" placeholder="Maxfiy so‘z" required />
+            <button type="submit" class="btn-outline" style="background:var(--primary); color:#fff; border:none; font-weight:600;">+ Qo‘shish</button>
+          </form>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Login</th>
+                  <th>Rol</th>
+                  <th>Holat</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Kirishlar tarixi (Audit Log)</h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-outline" style="padding:4px 8px; font-size:0.75rem;" onclick="exportLogsJSON()">JSON</button>
+            <button type="button" class="btn-outline" style="padding:4px 8px; font-size:0.75rem;" onclick="clearLogs()">Tozalash</button>
+          </div>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    var USERS_KEY = "authcore_users_v4";
+    var LOGS_KEY = "authcore_logs_v4";
+    var SESSION_KEY = "authcore_session_v4";
+    var THEME_KEY = "authcore_theme_v4";
+    var SEASON_KEY = "authcore_season_v4";
+
+    var users = [];
+    var logs = [];
+    var currentTab = "login";
+    var currentUser = null;
+    var sessionSeconds = 0;
+
+    // Fasl animatsiyasi
+    var activeSeason = "winter";
+    var particles = [];
+    var canvas = document.getElementById("seasonCanvas");
+    var ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function getAutoSeason() {
+      var month = new Date().getMonth() + 1;
+      if (month === 12 || month <= 2) return "winter";
+      if (month >= 3 && month <= 5) return "spring";
+      if (month >= 6 && month <= 8) return "summer";
+      return "autumn";
+    }
+
+    function initParticles(season) {
+      particles = [];
+      var count = season === "summer" ? 18 : 35;
+      for (var i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: season === "winter" ? Math.random() * 3 + 1.5 : Math.random() * 5 + 3,
+          vx: (Math.random() - 0.5) * (season === "summer" ? 0.3 : 0.9),
+          vy: season === "summer" ? -Math.random() * 0.35 - 0.1 : Math.random() * 1.1 + 0.5,
+          alpha: Math.random() * 0.5 + 0.25
+        });
+      }
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        ctx.beginPath();
+        if (activeSeason === "winter") {
+          ctx.fillStyle = "rgba(224, 242, 254, " + p.alpha + ")";
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        } else if (activeSeason === "spring") {
+          ctx.fillStyle = "rgba(249, 168, 212, " + p.alpha + ")";
+          ctx.ellipse(p.x, p.y, p.r, p.r * 0.6, p.x * 0.02, 0, Math.PI * 2);
+        } else if (activeSeason === "summer") {
+          ctx.fillStyle = "rgba(253, 224, 71, " + (p.alpha * 0.6) + ")";
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        } else {
+          ctx.fillStyle = "rgba(251, 146, 60, " + p.alpha + ")";
+          ctx.ellipse(p.x, p.y, p.r, p.r * 0.55, p.y * 0.02, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }
+        if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+        if (p.x > canvas.width + 10) p.x = -10;
+        if (p.x < -10) p.x = canvas.width + 10;
+      }
+      requestAnimationFrame(drawParticles);
+    }
+
+    function setSeason(val) {
+      localStorage.setItem(SEASON_KEY, val);
+      activeSeason = val === "auto" ? getAutoSeason() : val;
+      document.body.setAttribute("data-season", activeSeason);
+      initParticles(activeSeason);
+    }
+
+    function setTheme(themeName) {
+      document.body.removeAttribute("data-season");
+      document.body.setAttribute("data-theme", themeName);
+      localStorage.setItem(THEME_KEY, themeName);
+      var dots = document.querySelectorAll(".theme-dot");
+      for (var i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle("active", dots[i].getAttribute("data-theme") === themeName);
+      }
+    }
+
+    function simpleHash(str) {
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "h_" + (h >>> 0).toString(16);
+    }
+
+    function nowTime() {
+      return new Date().toLocaleString("uz-UZ");
+    }
+
+    function loadData() {
+      var savedSeason = localStorage.getItem(SEASON_KEY) || "auto";
+      document.getElementById("seasonSelect").value = savedSeason;
+      setSeason(savedSeason);
+
+      var savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme && !localStorage.getItem(SEASON_KEY)) {
+        setTheme(savedTheme);
+      }
+
+      try {
+        var u = JSON.parse(localStorage.getItem(USERS_KEY));
+        if (Array.isArray(u) && u.length > 0) {
+          users = u;
+        } else {
+          users = [{
+            login: "admin",
+            passHash: simpleHash("admin123"),
+            secret: "root",
+            role: "Admin",
+            failed: 0,
+            blockedUntil: 0,
+            createdAt: nowTime(),
+            lastLogin: "Hali kirmagan"
+          }];
+          saveData();
+        }
+      } catch (e) {
+        users = [];
+      }
+
+      try {
+        var l = JSON.parse(localStorage.getItem(LOGS_KEY));
+        logs = Array.isArray(l) ? l : [];
+      } catch (e) {
+        logs = [];
+      }
+
+      var savedSession = localStorage.getItem(SESSION_KEY);
+      if (savedSession && findUser(savedSession) !== -1) {
+        currentUser = savedSession;
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function addLog(login, action, status) {
+      logs.unshift({
+        time: nowTime(),
+        login: login,
+        action: action,
+        status: status
+      });
+      if (logs.length > 100) logs.pop();
+      saveData();
+    }
+
+    function clearLogs() {
+      logs = [];
+      saveData();
+      renderDashboard();
+    }
+
+    function downloadFile(filename, content, mime) {
+      var blob = new Blob([content], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportUsersCSV() {
+      var rows = ["login,role,createdAt,lastLogin"];
+      for (var i = 0; i < users.length; i++) {
+        var u = users[i];
+        rows.push('"' + u.login + '","' + u.role + '","' + (u.createdAt || "-") + '","' + (u.lastLogin || "-") + '"');
+      }
+      downloadFile("users_export.csv", rows.join("\n"), "text/csv;charset=utf-8;");
+      addLog(currentUser, "Foydalanuvchilar CSV yuklab olindi", "ok");
+      renderDashboard();
+    }
+
+    function exportLogsJSON() {
+      downloadFile("audit_logs.json", JSON.stringify(logs, null, 2), "application/json");
+      addLog(currentUser, "Audit log JSON yuklab olindi", "ok");
+      renderDashboard();
+    }
+
+    function findUser(login) {
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].login === login) return i;
+      }
+      return -1;
+    }
+
+    function showAlert(msg, type, targetId) {
+      var el = document.getElementById(targetId || "authAlert");
+      el.textContent = msg;
+      el.className = "alert " + type;
+    }
+
+    function hideAlert(targetId) {
+      var el = document.getElementById(targetId || "authAlert");
+      el.className = "alert";
+      el.textContent = "";
+    }
+
+    function togglePassVisibility(inputId, btn) {
+      var inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "Yashir";
+      } else {
+        inp.type = "password";
+        btn.textContent = "Ko‘r";
+      }
+    }
+
+    function passInputHtml(id, placeholder, withStrength) {
+      var strengthHtml = withStrength
+        ? "<div class='strength-bar'><div id='strengthFill' class='strength-fill'></div></div>" +
+          "<div id='strengthText' class='strength-text'>Parol kuchi: -</div>"
+        : "";
+      var onInp = withStrength ? "oninput='checkStrength(this.value)'" : "";
+      return "<div class='pass-wrap'>" +
+        "<input id='" + id + "' type='password' placeholder='" + placeholder + "' " + onInp + " required />" +
+        "<button type='button' class='eye-btn' onclick=\"togglePassVisibility('" + id + "', this)\">Ko‘r</button>" +
+        "</div>" + strengthHtml;
+    }
+
+    function checkStrength(val) {
+      var bar = document.getElementById("strengthFill");
+      var txt = document.getElementById("strengthText");
+      if (!bar || !txt) return;
+
+      var score = 0;
+      if (val.length >= 4) score++;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      if (!val || val.length === 0) {
+        bar.style.width = "0%";
+        txt.textContent = "Parol kuchi: -";
+      } else if (score <= 1) {
+        bar.style.width = "30%";
+        bar.style.background = "var(--danger)";
+        txt.textContent = "Parol kuchi: Zaif";
+      } else if (score <= 2) {
+        bar.style.width = "65%";
+        bar.style.background = "var(--warning)";
+        txt.textContent = "Parol kuchi: O‘rtacha";
+      } else {
+        bar.style.width = "100%";
+        bar.style.background = "var(--success)";
+        txt.textContent = "Parol kuchi: Kuchli";
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      hideAlert("authAlert");
+      var btns = document.querySelectorAll(".tab-btn");
+      var names = ["login", "register", "forgot"];
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", names[i] === tab);
+      }
+
+      var fields = document.getElementById("formFields");
+      var title = document.getElementById("authTitle");
+      var sub = document.getElementById("authSub");
+      var submit = document.getElementById("authSubmitBtn");
+
+      if (tab === "login") {
+        title.textContent = "Tizimga kirish";
+        sub.textContent = "Shaxsiy kabinet va Admin panelga kirish";
+        submit.textContent = "Kirish";
+        fields.innerHTML =
+          "<div class='field'><label>Login</label><input id='f_login' type='text' placeholder='admin' required /></div>" +
+          "<div class='field'><label>Parol</label>" + passInputHtml("f_pass", "••••••••", false) + "</div>";
+      } else if (tab === "register") {
+        title.textContent = "Ro‘yxatdan o‘tish";
+        sub.textContent = "Yangi foydalanuvchi hisobini yarating";
+        submit.textContent = "Hisob yaratish";
+        fields.innerHTML =
+          "<div class='field'><label>Login</label><input id='f_login' type='text' placeholder='ali' required /></div>" +
+          "<div class='field'><label>Parol (kamida 4 belgi)</label>" + passInputHtml("f_pass", "Kamida 4 belgi", true) + "</div>" +
+          "<div class='field'><label>Maxfiy so‘z</label><input id='f_secret' type='text' placeholder='sir' required /></div>";
+      } else if (tab === "forgot") {
+        title.textContent = "Parolni tiklash";
+        sub.textContent = "Maxfiy so‘z orqali yangi parol o‘rnating";
+        submit.textContent = "Parolni yangilash";
+        fields.innerHTML =
+          "<div class='field'><label>Login</label><input id='f_login' type='text' placeholder='ali' required /></div>" +
+          "<div class='field'><label>Maxfiy so‘z</label><input id='f_secret' type='text' placeholder='sir' required /></div>" +
+          "<div class='field'><label>Yangi parol (kamida 4 belgi)</label>" + passInputHtml("f_newpass", "Yangi parol", true) + "</div>";
+      }
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      hideAlert("authAlert");
+
+      if (currentTab === "login") {
+        var login = document.getElementById("f_login").value.trim();
+        var pass = document.getElementById("f_pass").value;
+        var idx = findUser(login);
+        var now = Date.now();
+
+        if (idx !== -1 && users[idx].blockedUntil > now) {
+          var left = Math.ceil((users[idx].blockedUntil - now) / 1000);
+          showAlert("Akkaunt bloklangan! " + left + " soniyadan keyin urinib ko‘ring.", "error", "authAlert");
+          return;
+        }
+
+        if (idx === -1 || users[idx].passHash !== simpleHash(pass)) {
+          if (idx !== -1) {
+            users[idx].failed = (users[idx].failed || 0) + 1;
+            if (users[idx].failed >= 3) {
+              users[idx].blockedUntil = now + 30000;
+              addLog(login, "3 xato urinish — 30s bloklandi", "err");
+              showAlert("3 marta xato! Akkaunt 30 soniyaga bloklandi.", "error", "authAlert");
+            } else {
+              addLog(login, "Noto‘g‘ri parol (" + users[idx].failed + "/3)", "err");
+              showAlert("Login yoki parol noto‘g‘ri!", "error", "authAlert");
+            }
+            saveData();
+          } else {
+            addLog(login, "Topilmagan login bilan urinish", "err");
+            showAlert("Login yoki parol noto‘g‘ri!", "error", "authAlert");
+          }
+          return;
+        }
+
+        users[idx].failed = 0;
+        users[idx].blockedUntil = 0;
+        users[idx].lastLogin = nowTime();
+        currentUser = users[idx].login;
+        sessionSeconds = 0;
+        localStorage.setItem(SESSION_KEY, currentUser);
+        addLog(currentUser, "Tizimga kirdi", "ok");
+        saveData();
+        renderView();
+      } else if (currentTab === "register") {
+        var login = document.getElementById("f_login").value.trim();
+        var pass = document.getElementById("f_pass").value;
+        var secret = document.getElementById("f_secret").value.trim();
+
+        if (findUser(login) !== -1) {
+          showAlert("Bu login band!", "error", "authAlert");
+          return;
+        }
+        if (pass.length < 4) {
+          showAlert("Parol kamida 4 belgi bo‘lishi kerak!", "error", "authAlert");
+          return;
+        }
+
+        users.push({
+          login: login,
+          passHash: simpleHash(pass),
+          secret: secret,
+          role: "User",
+          failed: 0,
+          blockedUntil: 0,
+          createdAt: nowTime(),
+          lastLogin: "Hali kirmagan"
+        });
+        addLog(login, "Ro‘yxatdan o‘tdi", "ok");
+        saveData();
+        showAlert("Ro‘yxatdan o‘tish muvaffaqiyatli! Endi kirishingiz mumkin.", "success", "authAlert");
+        document.getElementById("authForm").reset();
+        checkStrength("");
+      } else if (currentTab === "forgot") {
+        var login = document.getElementById("f_login").value.trim();
+        var secret = document.getElementById("f_secret").value.trim();
+        var newPass = document.getElementById("f_newpass").value;
+        var idx = findUser(login);
+
+        if (idx === -1) {
+          showAlert("Foydalanuvchi topilmadi!", "error", "authAlert");
+          return;
+        }
+        if (users[idx].secret !== secret) {
+          addLog(login, "Tiklashda noto‘g‘ri maxfiy so‘z", "err");
+          showAlert("Maxfiy so‘z noto‘g‘ri!", "error", "authAlert");
+          return;
+        }
+        if (newPass.length < 4) {
+          showAlert("Yangi parol kamida 4 belgi bo‘lishi kerak!", "error", "authAlert");
+          return;
+        }
+
+        users[idx].passHash = simpleHash(newPass);
+        users[idx].failed = 0;
+        users[idx].blockedUntil = 0;
+        addLog(login, "Parolini tikladi", "ok");
+        saveData();
+        showAlert("Parol yangilandi! Endi kiring.", "success", "authAlert");
+        document.getElementById("authForm").reset();
+        checkStrength("");
+      }
+    }
+
+    function changePasswordInCabinet(e) {
+      e.preventDefault();
+      hideAlert("profileAlert");
+      var idx = findUser(currentUser);
+      if (idx === -1) return;
+
+      var oldPass = document.getElementById("oldPassInp").value;
+      var newPass = document.getElementById("newPassInp").value;
+
+      if (users[idx].passHash !== simpleHash(oldPass)) {
+        addLog(currentUser, "Kabinetda joriy parol xato", "err");
+        showAlert("Joriy parol noto‘g‘ri!", "error", "profileAlert");
+        return;
+      }
+      if (newPass.length < 4) {
+        showAlert("Yangi parol kamida 4 belgi bo‘lishi kerak!", "error", "profileAlert");
+        return;
+      }
+
+      users[idx].passHash = simpleHash(newPass);
+      addLog(currentUser, "Kabinetda parolni o‘zgartirdi", "ok");
+      saveData();
+      document.getElementById("oldPassInp").value = "";
+      document.getElementById("newPassInp").value = "";
+      showAlert("Parol muvaffaqiyatli o‘zgartirildi!", "success", "profileAlert");
+      renderDashboard();
+    }
+
+    function adminCreateUser(e) {
+      e.preventDefault();
+      var login = document.getElementById("newUserLogin").value.trim();
+      var pass = document.getElementById("newUserPass").value;
+      var secret = document.getElementById("newUserSecret").value.trim();
+
+      if (findUser(login) !== -1) {
+        addLog(currentUser, "Admin '" + login + "' qo‘shishda xato (band)", "err");
+        return;
+      }
+      if (pass.length < 4) return;
+
+      users.push({
+        login: login,
+        passHash: simpleHash(pass),
+        secret: secret,
+        role: "User",
+        failed: 0,
+        blockedUntil: 0,
+        createdAt: nowTime(),
+        lastLogin: "Hali kirmagan"
+      });
+      addLog(currentUser, "Admin yangi foydalanuvchi qo‘shdi: " + login, "ok");
+      saveData();
+      document.getElementById("newUserLogin").value = "";
+      document.getElementById("newUserPass").value = "";
+      document.getElementById("newUserSecret").value = "";
+      renderDashboard();
+    }
+
+    function logout() {
+      if (currentUser) {
+        addLog(currentUser, "Tizimdan chiqdi", "ok");
+      }
+      currentUser = null;
+      sessionSeconds = 0;
+      localStorage.removeItem(SESSION_KEY);
+      renderView();
+    }
+
+    function unlockUser(login) {
+      var idx = findUser(login);
+      if (idx !== -1) {
+        users[idx].failed = 0;
+        users[idx].blockedUntil = 0;
+        addLog(currentUser, "'" + login + "' blokdan chiqarildi", "ok");
+        saveData();
+        renderDashboard();
+      }
+    }
+
+    function toggleRole(login) {
+      if (login === "admin") return;
+      var idx = findUser(login);
+      if (idx !== -1) {
+        users[idx].role = users[idx].role === "Admin" ? "User" : "Admin";
+        addLog(currentUser, "'" + login + "' roli -> " + users[idx].role, "ok");
+        saveData();
+        renderDashboard();
+      }
+    }
+
+    function deleteUser(login) {
+      if (login === "admin") return;
+      users = users.filter(function(u) { return u.login !== login; });
+      addLog(currentUser, "'" + login + "' o‘chirildi", "err");
+      saveData();
+      renderDashboard();
+    }
+
+    function renderUsersTable() {
+      var tb = document.getElementById("usersTableBody");
+      var q = (document.getElementById("searchUser").value || "").toLowerCase();
+      var now = Date.now();
+      var html = "";
+
+      for (var i = 0; i < users.length; i++) {
+        var u = users[i];
+        if (q && u.login.toLowerCase().indexOf(q) === -1) continue;
+        var isBlocked = u.blockedUntil > now;
+        var leftSec = isBlocked ? Math.ceil((u.blockedUntil - now) / 1000) : 0;
+        var isMainAdmin = u.login === "admin";
+        html += "<tr>" +
+          "<td><b>" + u.login + "</b></td>" +
+          "<td><span class='badge " + (u.role === "Admin" ? "badge-admin" : "badge-user") + "'>" + u.role + "</span></td>" +
+          "<td><span class='badge " + (isBlocked ? "badge-err" : "badge-ok") + "'>" + (isBlocked ? "Blok (" + leftSec + "s)" : "Faol") + "</span></td>" +
+          "<td>" +
+            (isBlocked ? "<button type='button' class='btn-xs unlock' onclick=\"unlockUser('" + u.login + "')\">Ochish</button>" : "") +
+            (!isMainAdmin ? "<button type='button' class='btn-xs role' onclick=\"toggleRole('" + u.login + "')\">Rol</button>" : "") +
+            (!isMainAdmin ? "<button type='button' class='btn-xs del' onclick=\"deleteUser('" + u.login + "')\">O‘chir</button>" : "<span style='color:var(--muted);font-size:0.75rem;'>Asosiy</span>") +
+          "</td>" +
+          "</tr>";
+      }
+      tb.innerHTML = html || "<tr><td colspan='4' style='color:var(--muted);'>Topilmadi</td></tr>";
+    }
+
+    function renderDashboard() {
+      var idx = findUser(currentUser);
+      if (idx === -1) { logout(); return; }
+      var u = users[idx];
+      var now = Date.now();
+
+      document.getElementById("profileName").textContent = u.login;
+      document.getElementById("profileCreated").textContent = u.createdAt || "-";
+      document.getElementById("profileLastLogin").textContent = u.lastLogin;
+      var roleBadge = document.getElementById("profileRoleBadge");
+      roleBadge.textContent = u.role;
+      roleBadge.className = "badge " + (u.role === "Admin" ? "badge-admin" : "badge-user");
+
+      var blockedCount = 0;
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].blockedUntil > now) blockedCount++;
+      }
+
+      var okCount = 0, errCount = 0;
+      for (var j = 0; j < logs.length; j++) {
+        if (logs[j].status === "ok") okCount++;
+        else errCount++;
+      }
+
+      document.getElementById("statUsers").textContent = users.length;
+      document.getElementById("statBlocked").textContent = blockedCount;
+      document.getElementById("statSuccess").textContent = okCount;
+      document.getElementById("statFailed").textContent = errCount;
+
+      var adminCard = document.getElementById("adminPanelCard");
+      if (u.role === "Admin") {
+        adminCard.style.display = "block";
+        renderUsersTable();
+      } else {
+        adminCard.style.display = "none";
+      }
+
+      var logList = document.getElementById("logList");
+      var lHtml = "";
+      for (var k = 0; k < logs.length; k++) {
+        var item = logs[k];
+        lHtml += "<div class='log-item'>" +
+          "<div class='log-meta'><span>" + item.time + "</span><span class='badge " + (item.status === "ok" ? "badge-ok" : "badge-err") + "'>" + item.login + "</span></div>" +
+          "<div>" + item.action + "</div>" +
+          "</div>";
+      }
+      logList.innerHTML = lHtml || "<div style='color:var(--muted); font-size:0.85rem;'>Hozircha yozuvlar yo‘q</div>";
+    }
+
+    function renderView() {
+      var authView = document.getElementById("authView");
+      var dashView = document.getElementById("dashView");
+      var logoutBtn = document.getElementById("logoutBtn");
+      var timerEl = document.getElementById("sessionTimer");
+
+      if (currentUser) {
+        authView.style.display = "none";
+        dashView.style.display = "block";
+        logoutBtn.style.display = "inline-block";
+        timerEl.style.display = "inline-block";
+        hideAlert("profileAlert");
+        renderDashboard();
+      } else {
+        authView.style.display = "flex";
+        dashView.style.display = "none";
+        logoutBtn.style.display = "none";
+        timerEl.style.display = "none";
+        switchTab(currentTab);
+      }
+    }
+
+    setInterval(function() {
+      if (currentUser) {
+        sessionSeconds++;
+        var mm = String(Math.floor(sessionSeconds / 60)).padStart(2, "0");
+        var ss = String(sessionSeconds % 60).padStart(2, "0");
+        document.getElementById("sessionTimer").textContent = "Sessiya: " + mm + ":" + ss;
+      }
+      if (currentUser && findUser(currentUser) !== -1 && users[findUser(currentUser)].role === "Admin") {
+        renderUsersTable();
+      }
+    }, 1000);
+
+    loadData();
+    renderView();
+    drawParticles();
+  </script>
+</body>
+</html>
